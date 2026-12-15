@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://redmxyzptlk.github.io/sitemap.xml
