@@ -106,3 +106,10 @@ input:not([type=hidden]), textarea, select { font: 400 1.05rem/1.5 Franklin, sys
 code { font-family: Script, monospace; background: #f3f1f0; padding: 0 .25rem; } footer .small a { color: #fff; }
 @media (max-width: 64rem) and (min-width: 44.01rem) { .front:not(.no-verdicts):not(.no-latest) { grid-template: 'lead lead' 'latest verdicts' / minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 44rem) { .top nav div { gap: 0 1.1rem; } .top nav { gap: 0 1.1rem; } }
+
+/* The DC and Marvel library */
+.shelves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); gap: 1.5rem; margin-bottom: 3.5rem; } .shelves a { display: grid; gap: .3rem; padding: 1.6rem 1.5rem 1.3rem; background: var(--red); color: #fff; text-decoration: none; } .shelves a + a { background: var(--ink); } .shelves a:hover { background: var(--deep); color: #fff; } .shelves b { font: 700 clamp(2.6rem, 6vw, 4.2rem)/1 Headline, serif; }
+.names { list-style: none; padding: 0; margin-bottom: 4rem; columns: 20rem; column-gap: 2.5rem; } .names li { break-inside: avoid; padding: .85rem 0; border-top: 1px solid #cfc9c6; }
+.names a, .timeline a { font: 700 1.3rem/1.2 Subhead, 'Times New Roman', serif; text-decoration: none; } .names p, .timeline p { margin-top: .25rem; color: var(--dim); font-size: 1rem; line-height: 1.45; }
+.decade { font-size: 1.6rem; color: var(--red); margin: 2.2rem 0 .6rem; } .timeline { list-style: none; padding: 0; max-width: 52rem; } .timeline li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: .85rem 0; border-top: 1px solid #cfc9c6; } .timeline span { font-weight: 700; font-variant-numeric: tabular-nums; }
+#characters, #events { scroll-margin-top: 1rem; }
