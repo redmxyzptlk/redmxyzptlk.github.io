@@ -1,7 +1,7 @@
 // The guide's answers: plain matching over the site's own reading orders. No network, no page: guide.ts draws it.
                                                                                                                                                                                                                                               
-                                                                                                                                                                           
-                                                                                                                           
+                                                                                                                                                                                       
+                                                                                                                                                           
 /** What was said before, so "another one" and "how long is it?" work. */
                                                                                          
 export const newMemory = ()         => ({ shown: [] });
@@ -14,6 +14,8 @@ const FILLER = new Set('a an and about any are can could did do does for from gi
 
 /** "Secret Wars (1984)" and "Secret Wars" share a name. */
 const base = (i      ) => i.title.replace(/ \(\d{4}\)$/, '');
+const SIMPLE = new Set('good great best new story stories run runs book books beginner beginners point points starting full every all list recommend recommended suggest path issue number one ones s vs hello hi thanks'.split(' '));
+
                                                       
 export function findItems(d           , q        )         {
   const core = (s        ) => s.trim().split(' ').filter((w) => !FILLER.has(w)).join(' ') || s.trim(), left = core(q);
@@ -111,6 +113,16 @@ function after(d           , i      , m        )        {
   return offer(m, [...lead, ...later], lead.length ? `From ${i.title} you can go straight on to:` : `Next in ${i.publisher}'s timeline after ${i.title}:`, [`Something like ${i.title}`]);
 }
 
+/** An answer from the AI helper, with links only to orders this site has. */
+export function fromAi(d           , said         , m        )                    {
+  const { say, urls } = (said ?? {})                                     ;
+  if (typeof say !== 'string' || !say.trim()) return;
+  const picks = (Array.isArray(urls) ? urls : []).flatMap((u) => d.items.find((i) => i.url === u) ?? []).slice(0, 3);
+  delete m.more;
+  if (picks.length === 1) m.topic = picks[0].url;
+  return { ...reply(say.split(/\n+/).filter((l) => l.trim()), picks.map((i) => pick(i)), picks.slice(0, 2).map((i) => `Tell me about ${i.title}`)), ai: true };
+}
+
 export function answer(d           , question        , m        )        {
   const q = plain(question), topic = d.items.find((i) => i.url === m.topic);
   const publisher = has(q, ['marvel']) && !has(q, ['dc', 'captain marvel', 'ms marvel']) ? 'Marvel' : has(q, ['dc']) && !has(q, ['marvel']) ? 'DC' : '';
@@ -124,7 +136,7 @@ export function answer(d           , question        , m        )        {
     return offer(m, rest, 'Here are some more:', []);
   }
 
-  if (/[^\u0000-\u024f\s\p{P}\p{S}\p{N}]/u.test(question)) return reply(['Sorry, I only understand English for now. The name of a hero in English is enough.'], [], ['Batman', 'Spider-Man', 'Surprise me']);
+  if (/[^\u0000-\u024f\s\p{P}\p{S}\p{N}]/u.test(question)) return { ...reply(['Sorry, I only understand English. The name of a hero in English is enough.'], [], ['Batman', 'Spider-Man', 'Surprise me']), unsure: true };
   const only = /^ (?:only |just |and )?(marvel|dc)(?: please| only)? $/.exec(q);
   if (only && m.last) { const again = m.last; m.shown = []; return answer(d, `${again} ${only[1]}`, m); }
   const named = findItems(d, q), one = named[0];
@@ -158,7 +170,11 @@ export function answer(d           , question        , m        )        {
       const target = named[1] ?? about1, first = [...new Set([...d.items.filter((i) => target.needs.includes(i.title) && i.publisher === target.publisher), ...(target.event ? beside(d, target, -1) : [])])];
       if (named[1]) { m.topic = target.url; return reply([first.includes(about1) ? `Yes, it helps: ${about1.title} leads towards ${target.title}.` : `You don't have to. ${target.title} doesn't depend on ${about1.title} here.`], [pick(about1), pick(target)], [`What should I read before ${target.title}?`]); } return first.length ? offer(m, first, about1.event ? `Before ${about1.title}, these are worth reading:` : `The ${bare(about1)} order also sends you to these:`, [`Tell me about ${about1.title}`]) : { ...about(d, about1, m), say: [`Nothing is required. You can go straight to ${about1.title}.${about1.start ? ` Begin with ${about1.start}.` : ''}`] }; }
     if (asksLike && !/\bwhat is\b/.test(q)) { const near = similar(d, about1).filter(ok); if (near.length) return offer(m, near, `If you like ${about1.title}, try these:`, [`Tell me about ${about1.title}`]); }
-    if (one || !has(q, d.tags.flatMap((t) => t.words))) return about(d, about1, m);
+    if (one || !has(q, d.tags.flatMap((t) => t.words))) {
+      // Words left over mean the question was about more than the order: "how old is Batman".
+      const names = plain([about1.title, ...d.names.filter(([, u]) => u === about1.url).map(([n]) => n)].join(' ')), r = about(d, about1, m);
+      return q.trim().split(' ').some((w) => !FILLER.has(w) && !SIMPLE.has(w) && !names.includes(` ${w} `) && !names.replace(/ /g, '').includes(w)) ? { ...r, unsure: true } : r;
+    }
   }
 
   // From here on the answer is a list, which "Only DC" can narrow.
@@ -209,6 +225,6 @@ export function answer(d           , question        , m        )        {
   // Last: words from the summaries.
   const words = q.trim().split(' ').filter((w) => w.length > 3 && !FILLER.has(w));
   const fit = d.items.map((i) => ({ i, n: words.filter((w) => plain(`${i.title} ${i.summary}`).includes(` ${w} `)).length })).filter((x) => x.n && ok(x.i)).sort((a, b) => b.n - a.n).map((x) => x.i);
-  if (fit.length) return offer(m, fit, 'I am not certain what you mean, but these mention it:', []);
-  return reply(["I don't have an answer for that. I know the Marvel and DC reading orders on this site, and how to use them. Try a hero, an event, a year or a mood."], [], ['Where should I start?', 'Something dark', 'Newest events', 'What can you do?']);
+  if (fit.length) return { ...offer(m, fit, 'I am not certain what you mean, but these mention it:', []), unsure: true };
+  return { ...reply(["I don't have an answer for that. I know the Marvel and DC reading orders on this site, and how to use them. Try a hero, an event, a year or a mood."], [], ['Where should I start?', 'Something dark', 'Newest events', 'What can you do?']), unsure: true };
 }
