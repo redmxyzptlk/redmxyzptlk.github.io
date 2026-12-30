@@ -22,6 +22,13 @@ const URL_ = arg('url', 'https://redmxyzptlk.github.io').replace(/\/$/, '');
 const PORT = Number(arg('port', 4185));
 const OUT = path.join(here, 'site');
 const BASE = `http://127.0.0.1:${PORT}`;
+// Visits to the public site are counted by Simple Analytics (no cookies). It recognises the site by
+// its address, so there is no key here. Turn it off with --no-stats.
+const STATS = !process.argv.includes('--no-stats');
+const STATS_TAG = '<script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>';
+const STATS_NOTE = '<p>Visits are counted by <a href="https://www.simpleanalytics.com">Simple Analytics</a>, without cookies: the page you opened, the site you came from, your country, your type of device and browser, and how long the page was open. It does not store your network address or build a profile of you.</p>';
+const PRIVACY_START = 'nothing follows you around.</p>';
+const withStats = (html) => (STATS ? html.replace('</body>', () => `${STATS_TAG}\n</body>`) : html);
 const SKIP = /^\/(login|signup|setup|logout|account|admin|comments)(\/|$|\?)/;
 
 // 1. copy data/ and switch analytics off in the copy
@@ -97,6 +104,11 @@ while (queue.length) {
     const noindex = /<meta name="robots" content="noindex">/.test(text);
     const canonical = `${URL_}${p === '/' ? '/' : linkFor(p)}`;
     if (!noindex) pages.push(canonical);
+    if (STATS && p === '/privacy') {
+      if (!text.includes(PRIVACY_START)) throw new Error('the Privacy page changed: say there that visits are counted');
+      text = text.replace(PRIVACY_START, PRIVACY_START + STATS_NOTE);
+    }
+    text = withStats(text);
     text = text.replace('</head>', `<link rel="canonical" href="${canonical}">\n<meta property="og:url" content="${canonical}">\n</head>`);
   }
   fs.writeFileSync(file, text);
@@ -104,7 +116,7 @@ while (queue.length) {
 
 // 4. 404 page, sitemap, robots, .nojekyll
 const nf = await fetch(BASE + '/this-page-does-not-exist');
-fs.writeFileSync(path.join(OUT, '404.html'), (await nf.text()).replace(/<a href="\/login\?next=[^"]*">Sign in<\/a>/g, ''));
+fs.writeFileSync(path.join(OUT, '404.html'), withStats((await nf.text()).replace(/<a href="\/login\?next=[^"]*">Sign in<\/a>/g, '')));
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${URL_}/sitemap.xml\n`);

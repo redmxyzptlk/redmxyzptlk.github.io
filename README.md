@@ -15,6 +15,8 @@ local in `../redmxyzptlk`; this repo only holds what visitors can read.
   `reviews.html` (GitHub serves it at `/reviews`), filters `?type=x` become `/reviews-type-x`.
 - Leaves out sign-in, comment forms and the dashboard (a static host cannot run them);
   existing comments stay visible, with "Comments are closed for now."
+- Adds the Simple Analytics tag to every page and says so on the Privacy page (`--no-stats` leaves both out).
+  See the visits at https://simpleanalytics.com after adding `redmxyzptlk.github.io` to an account there.
 - Adds canonical links, `sitemap.xml`, `robots.txt`, `404.html`.
 
 Options: `node export.mjs --app DIR --data DIR --url https://... --port N`.
