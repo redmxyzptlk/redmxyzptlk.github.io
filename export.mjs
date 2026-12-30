@@ -65,7 +65,7 @@ const linkFor = (p) => {              // link the static site uses for that URL
 };
 
 fs.rmSync(OUT, { recursive: true, force: true });
-const seen = new Set(), queue = ['/', '/feed.xml', '/about', '/privacy', '/reviews', '/reading-orders', '/stories', '/journal'];
+const seen = new Set(), queue = ['/', '/feed.xml', '/guide.json', '/guide-brain.js', '/about', '/privacy', '/reviews', '/reading-orders', '/stories', '/journal'];
 const pages = [];
 while (queue.length) {
   const p = queue.shift();
