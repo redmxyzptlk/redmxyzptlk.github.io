@@ -79,6 +79,12 @@ footer { background: var(--ink); color: #fff; padding-block: clamp(3rem, 7vw, 5r
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .top, footer, .story-head .cover, .button { display: none; } .script h3 { break-after: avoid; } }
 
+/* Shop */
+.shelf .cover { margin-bottom: .9rem; } .price { margin-top: .5rem; } .price b { font: 700 1.3rem/1.2 Subhead, serif; margin-right: .4rem; }
+.item { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 38rem); justify-content: center; gap: 2rem clamp(2rem, 5vw, 4.5rem); align-items: start; } .item h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); } .item .price b { font-size: 1.9rem; } .item dl { margin-top: 1.6rem; } .buy { background: var(--red); font-size: 1.2rem; } .buy:hover { background: var(--ink); }
+.hire { border-top: 5px solid var(--ink); margin-top: 4rem; padding-top: 1rem; } .hire p { margin-top: .6rem; }
+@media (max-width: 44rem) { .item { grid-template-columns: 1fr; } .item .cover { max-width: 15rem; } }
+
 /* Posts, comments, forms and the dashboard */
 button { font: 700 1.05rem Franklin, system-ui, sans-serif; padding: .7rem 1.3rem; border: 0; background: var(--ink); color: #fff; cursor: pointer; } button:hover { background: var(--red); }
 #name:hover { background: none; }

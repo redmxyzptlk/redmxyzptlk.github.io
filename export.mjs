@@ -54,18 +54,18 @@ await new Promise((ok, fail) => {
 const staticName = (p) => {           // URL path (+query) -> file path under site/
   let [pathname, query] = p.split('?');
   const type = new URLSearchParams(query || '').get('type');
-  if (type) pathname = `${pathname}-type-${type}`;
+  if (type) pathname = `${pathname}-type-${type.replace(/ /g, '-')}`;
   if (pathname === '/') return 'index.html';
   return /\.[a-z0-9]+$/i.test(pathname) ? pathname.slice(1) : `${pathname.slice(1)}.html`;
 };
 const linkFor = (p) => {              // link the static site uses for that URL
   const [pathname, query] = p.split('?');
   const type = new URLSearchParams(query || '').get('type');
-  return type ? `${pathname}-type-${type}` : pathname;
+  return type ? `${pathname}-type-${type.replace(/ /g, '-')}` : pathname;
 };
 
 fs.rmSync(OUT, { recursive: true, force: true });
-const seen = new Set(), queue = ['/', '/feed.xml', '/guide.json', '/guide-brain.js', '/about', '/privacy', '/reviews', '/reading-orders', '/stories', '/journal'];
+const seen = new Set(), queue = ['/', '/feed.xml', '/guide.json', '/guide-brain.js', '/about', '/privacy', '/reviews', '/reading-orders', '/stories', '/journal', '/shop', '/work'];
 const pages = [];
 while (queue.length) {
   const p = queue.shift();
